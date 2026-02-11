@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif K3 Listrik</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --light: #ecf0f1;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; color: var(--primary); line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--secondary); border-bottom: 3px solid var(--secondary); padding-bottom: 10px; }
+        .level-badge { display: inline-block; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 0.8em; margin-bottom: 15px; text-transform: uppercase; }
+        .easy { background: var(--success); color: white; }
+        .medium { background: var(--warning); color: black; }
+        .hard { background: var(--danger); color: white; }
+        .question { font-size: 1.2em; font-weight: bold; margin-bottom: 20px; }
+        .options { display: grid; gap: 10px; }
+        button.option { padding: 15px; text-align: left; border: 2px solid var(--light); border-radius: 8px; background: white; cursor: pointer; transition: 0.3s; font-size: 1em; }
+        button.option:hover { background: var(--light); border-color: var(--secondary); }
+        .correct { background: var(--success) !important; color: white; border-color: var(--success); }
+        .wrong { background: var(--danger) !important; color: white; border-color: var(--danger); }
+        #explanation { margin-top: 20px; padding: 15px; border-left: 5px solid var(--secondary); background: #e8f4fd; display: none; }
+        #next-btn { display: block; width: 100%; margin-top: 20px; padding: 15px; background: var(--secondary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; display: none; }
+        #score-board { text-align: center; font-size: 1.5em; margin-bottom: 20px; }
+        .result-screen { text-align: center; }
+        .eval-box { padding: 20px; border-radius: 10px; margin-top: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-area">
+        <h1>Training K3 Listrik</h1>
+        <div id="score-board">Poin: <span id="points">0</span></div>
+        <div id="level-indicator"></div>
+        <div id="question-text" class="question"></div>
+        <div id="options-container" class="options"></div>
+        <div id="explanation"></div>
+        <button id="next-btn" onclick="nextQuestion()">Pertanyaan Selanjutnya</button>
+    </div>
+
+    <div id="result-area" class="result-screen" style="display:none;">
+        <h1>Hasil Pelatihan</h1>
+        <p style="font-size: 2em;">Skor Akhir: <span id="final-score">0</span></p>
+        <div id="evaluation" class="eval-box"></div>
+        <button onclick="location.reload()" style="margin-top:20px; padding:10px 20px; cursor:pointer;">Ulangi Kuis</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        // LEVEL EASY
+        {
+            level: 'easy',
+            question: "Apa definisi K3 menurut materi ini?",
+            options: [
+                "Hanya untuk mencegah kerusakan mesin perusahaan",
+                "Segala upaya melindungi pekerja dari potensi bahaya di tempat kerja",
+                "Aturan untuk mendenda karyawan yang tidak disiplin",
+                "Prosedur untuk meningkatkan keuntungan ekonomi semata"
+            ],
+            correct: 1,
+            explanation: "K3 adalah segala upaya atau kegiatan untuk melindungi pekerja dan orang lain di tempat kerja dari potensi bahaya kecelakaan kerja dan penyakit akibat kerja[cite: 5, 6]."
+        },
+        {
+            level: 'easy',
+            question: "Berikut adalah tiga pendekatan K3, kecuali:",
+            options: [
+                "Pendekatan Hukum",
+                "Pendekatan Ekonomi",
+                "Pendekatan Kemanusiaan",
+                "Pendekatan Politik"
+            ],
+            correct: 3,
+            explanation: "Tiga pendekatan utama K3 adalah Hukum (ketentuan perundangan), Ekonomi (mencegah kerugian), dan Kemanusiaan (HAM dan perlindungan keluarga)."
+        },
+        // LEVEL MEDIUM
+        {
+            level: 'medium',
+            question: "Undang-Undang nomor berapakah yang menjadi dasar utama Keselamatan Kerja di Indonesia?",
+            options: [
+                "UU No. 13 Tahun 2003",
+                "UU No. 1 Tahun 1970",
+                "PP No. 50 Tahun 2012",
+                "UU No. 10 Tahun 1961"
+            ],
+            correct: 1,
+            explanation: "UU No. 1 Tahun 1970 adalah undang-undang inti yang menggantikan VR 1910 dan mengatur keselamatan kerja di wilayah hukum RI."
+        },
+        {
+            level: 'medium',
+            question: "Apa tugas utama dari P2K3 di perusahaan?",
+            options: [
+                "Menghitung gaji karyawan",
+                "Meningkatkan kerja sama pengusaha dan pekerja terkait pelaksanaan K3",
+                "Menjual peralatan listrik ke vendor luar",
+                "Melakukan audit keuangan tahunan"
+            ],
+            correct: 1,
+            explanation: "P2K3 adalah lembaga bipartite yang bertugas meningkatkan kerja sama antara pengusaha dan pekerja dalam melaksanakan norma K3[cite: 35]."
+        },
+        // LEVEL HARD
+        {
+            level: 'hard',
+            question: "Manakah yang merupakan tugas spesifik dari Teknisi K3 Listrik?",
+            options: [
+                "Membuat kebijakan nasional K3",
+                "Pemasangan dan pemeliharaan instalasi listrik secara aman",
+                "Melakukan penegakan hukum pidana",
+                "Menetapkan sistem pengawasan pusat"
+            ],
+            correct: 1,
+            explanation: "Tugas Teknisi K3 Listrik difokuskan pada aspek teknis seperti pemasangan dan pemeliharaan peralatan listrik di tempat kerja."
+        },
+        {
+            level: 'hard',
+            question: "Dalam pengawasan K3 Listrik, siapa yang berwenang melakukan pengujian instalasi dan sarana kerja?",
+            options: [
+                "Hanya Direktur Perusahaan",
+                "Pengawas Ketenagakerjaan",
+                "Semua karyawan biasa",
+                "Petugas administrasi"
+            ],
+            correct: 1,
+            explanation: "Pengawas ketenagakerjaan memiliki kewenangan untuk memeriksa tempat kerja dan menguji mesin, peralatan, hingga instalasi terkait sumber bahaya[cite: 33]."
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        document.getElementById('level-indicator').innerHTML = `<span class="level-badge ${q.level}">${q.level}</span>`;
+        document.getElementById('question-text').innerText = q.question;
+        
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index);
+            optionsContainer.appendChild(btn);
+        });
+
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function checkAnswer(selectedIndex) {
+        const q = quizData[currentQuestion];
+        const btns = document.querySelectorAll('.option');
+        
+        btns.forEach(btn => btn.disabled = true);
+
+        if (selectedIndex === q.correct) {
+            btns[selectedIndex].classList.add('correct');
+            let points = q.level === 'easy' ? 10 : q.level === 'medium' ? 20 : 30;
+            score += points;
+            document.getElementById('points').innerText = score;
+        } else {
+            btns[selectedIndex].classList.add('wrong');
+            btns[q.correct].classList.add('correct');
+        }
+
+        const exp = document.getElementById('explanation');
+        exp.innerHTML = `<strong>Pembahasan:</strong> ${q.explanation}`;
+        exp.style.display = 'block';
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('result-area').style.display = 'block';
+        document.getElementById('final-score').innerText = score;
+
+        const evalDiv = document.getElementById('evaluation');
+        if (score >= 100) {
+            evalDiv.innerHTML = "LULUS (Level Ahli): Anda sangat memahami kebijakan dan teknis K3 Listrik!";
+            evalDiv.style.background = "#27ae60";
+            evalDiv.style.color = "white";
+        } else if (score >= 60) {
+            evalDiv.innerHTML = "LULUS (Level Teknisi): Pemahaman cukup baik, namun perlu pendalaman pada aspek regulasi.";
+            evalDiv.style.background = "#f1c40f";
+        } else {
+            evalDiv.innerHTML = "BELUM LULUS: Disarankan untuk membaca kembali materi kebijakan pengawasan K3.";
+            evalDiv.style.background = "#e74c3c";
+            evalDiv.style.color = "white";
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
